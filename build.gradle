@@ -82,7 +82,7 @@ allprojects {
 
   checkstyle {
     maxWarnings = 0
-    toolVersion = '14.4.0'
+    toolVersion = '14.5.0'
     getConfigDirectory().set(new File(rootDir, 'config/checkstyle'))
   }
 
@@ -310,7 +310,7 @@ dependencies {
   implementation group: 'org.springframework.security', name: 'spring-security-config'
   implementation group: 'org.springframework.boot', name: 'spring-boot-starter-oauth2-client'
   implementation group: 'org.springframework.boot', name: 'spring-boot-starter-oauth2-resource-server'
-  implementation group: 'com.nimbusds', name: 'nimbus-jose-jwt', version: '10.10'
+  implementation group: 'com.nimbusds', name: 'nimbus-jose-jwt', version: '10.11'
 
   implementation group: 'org.apache.commons', name: 'commons-lang3', version: '3.22.0'
   implementation group: 'org.apache.commons', name: 'commons-csv', version: '1.14.1'
