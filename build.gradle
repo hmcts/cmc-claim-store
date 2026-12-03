@@ -89,10 +89,10 @@ allprojects {
   configurations.configureEach {
     resolutionStrategy {
       // CVE-2026-53914 is published against every jetbrains:kotlin CPE before 2.4.20.
-      force 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
-      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.21'
-      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.21'
-      force 'org.jetbrains.kotlin:kotlin-stdlib-common:2.4.21'
+      force 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0'
+      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0'
+      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0'
+      force 'org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0'
       // CVE-2025-48976 is fixed in 1.6.0.
       force 'commons-fileupload:commons-fileupload:1.6.0'
     }
@@ -198,7 +198,7 @@ allprojects {
       dependency group: 'org.apache.commons', name: 'commons-io', version: '2.22.0'
 
       // CVE-2026-53914 matches every jetbrains:kotlin artifact before 2.4.20.
-      dependencySet(group: 'org.jetbrains.kotlin', version: '2.4.21') {
+      dependencySet(group: 'org.jetbrains.kotlin', version: '2.5.0') {
         entry 'kotlin-stdlib'
         entry 'kotlin-stdlib-jdk7'
         entry 'kotlin-stdlib-jdk8'
@@ -217,10 +217,10 @@ allprojects {
     implementation 'com.fasterxml.jackson.module:jackson-module-parameter-names'
 
     constraints {
-      implementation('org.jetbrains.kotlin:kotlin-stdlib:2.4.21') { version { strictly '2.4.21' } }
-      implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.21') { version { strictly '2.4.21' } }
-      implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.21') { version { strictly '2.4.21' } }
-      implementation('org.jetbrains.kotlin:kotlin-stdlib-common:2.4.21') { version { strictly '2.4.21' } }
+      implementation('org.jetbrains.kotlin:kotlin-stdlib:2.5.0') { version { strictly '2.4.21' } }
+      implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0') { version { strictly '2.4.21' } }
+      implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0') { version { strictly '2.4.21' } }
+      implementation('org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0') { version { strictly '2.4.21' } }
     }
   }
 }
@@ -321,8 +321,8 @@ dependencies {
   implementation group: 'org.springframework.retry', name: 'spring-retry'
   implementation group: 'org.springframework.cloud', name: 'spring-cloud-starter-openfeign'
 
-  implementation group: 'io.github.openfeign', name: 'feign-hc5', version: '13.18'
-  implementation group: 'io.github.openfeign', name: 'feign-httpclient', version: '13.18'
+  implementation group: 'io.github.openfeign', name: 'feign-hc5', version: '13.19'
+  implementation group: 'io.github.openfeign', name: 'feign-httpclient', version: '13.19'
 
 
 
