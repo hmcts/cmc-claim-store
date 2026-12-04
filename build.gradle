@@ -360,7 +360,7 @@ dependencies {
   testImplementation group: 'org.powermock', name: 'powermock-api-mockito2', version: '2.0.9'
   testImplementation group: 'org.testcontainers', name: 'testcontainers-postgresql'
 
-  testImplementation group: 'org.apache.pdfbox', name: 'pdfbox', version: '2.0.37'
+  testImplementation group: 'org.apache.pdfbox', name: 'pdfbox', version: '3.0.8'
   testImplementation group: 'com.jayway.jsonpath', name: 'json-path-assert', version: '3.0.0'
   testImplementation group: 'net.jodah', name: 'failsafe', version: '2.4.4'
   testImplementation group: 'org.xmlunit', name: 'xmlunit-core', version: '2.14.0'
