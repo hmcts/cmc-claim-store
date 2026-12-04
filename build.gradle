@@ -291,7 +291,7 @@ dependencies {
     exclude group: 'java-logging', module: 'java-logging'
   }
   implementation group: 'com.github.hmcts', name: 'document-management-client', version: '10.0.1'
-  implementation group: 'com.launchdarkly', name: 'launchdarkly-java-server-sdk', version: '6.3.0'
+  implementation group: 'com.launchdarkly', name: 'launchdarkly-java-server-sdk', version: '7.20.0'
   implementation group: 'com.github.hmcts', name: 'core-case-data-store-client', version: '6.2.0-rc1'
   implementation group: 'com.github.hmcts', name: 'ccd-case-document-am-client', version: '2.0.0'
   implementation group: 'com.github.hmcts', name: 'doc-assembly-client', version: '3.0.0'
