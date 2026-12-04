@@ -191,6 +191,7 @@ allprojects {
       }
 
       dependency group: 'org.flywaydb', name: 'flyway-core', version: '13.13.0'
+      dependency group: 'org.flywaydb', name: 'flyway-database-postgresql', version: '13.13.0'
 
       dependency group: 'commons-fileupload', name: 'commons-fileupload', version: '1.6.0'
       // DOMPurify 3.4.16 inside swagger-ui 5.34.0 matches CVE-2026-116802/116803/116804.
@@ -270,6 +271,8 @@ dependencies {
   implementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.26.1'
 
   implementation group: 'org.flywaydb', name: 'flyway-core'
+  // Since Flyway 10, PostgreSQL support is a separate module
+  implementation group: 'org.flywaydb', name: 'flyway-database-postgresql'
 
 
   implementation group: 'com.mitchellbosecke', name: 'pebble', version: '2.4.0'
