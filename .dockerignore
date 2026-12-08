@@ -1,0 +1,10 @@
+# Keep the `az acr build` upload small and stable: the image only needs
+# build/libs/claim-store.jar and lib/applicationinsights.json (see Dockerfile).
+# The Jenkins Gradle cache lives in the workspace and changes while the source
+# is being packed, which fails the upload with "No such file or directory".
+.gradle-user-home
+.gradle
+.git
+.idea
+**/node_modules
+functional-output
