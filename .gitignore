@@ -23,3 +23,5 @@ java-rpm-packaging/
 lib/applicationinsights-agent-*.jar
 lib/applicationinsights.log
 
+
+.gradle-user-home
