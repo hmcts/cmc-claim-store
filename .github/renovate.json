@@ -9,13 +9,13 @@
   ],
   "timezone": "Europe/London",
   "automergeSchedule": [
-    "after 7am and before 8am every weekday",
-    "after 6pm and before 8pm every weekday"
+    "after 7am and before 9am every weekday",
+    "after 5pm and before 8pm every weekday"
   ],
   "platformAutomerge": false,
   "schedule": [
-    "after 7am and before 8am every weekday",
-    "after 6pm and before 8pm every weekday"
+    "after 7am and before 9am every weekday",
+    "after 5pm and before 8pm every weekday"
   ],
   "rebaseWhen": "behind-base-branch",
   "automergeStrategy": "squash",
@@ -31,6 +31,24 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Skip HMCTS feature-branch builds published with a ticket suffix (e.g. 4.1.0-CCD-8220, 9.2.13_CCD-7762). Maven versioning ranks unknown qualifiers above the release, so Renovate otherwise treats them as the newest stable version. Kept first so the package-specific allowedVersions rules below still override it",
+      "matchPackageNames": [
+        "/^com\\.github\\.hmcts(\\.|:)/"
+      ],
+      "allowedVersions": "!/[-_][A-Z]{2,}-\\d+/"
+    },
+    {
+      "description": "Catch-all group for minor and patch updates. Kept ahead of the named groups: later rules win, so the named groups below take their own packages out of it",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "All non-major updates",
+      "groupSlug": "all-non-major",
+      "automerge": true,
+      "automergeType": "pr"
+    },
     {
       "enabled": false,
       "matchPackageNames": [
@@ -65,14 +83,31 @@
       "automergeType": "pr"
     },
     {
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
+      "description": "Keep the Terraform CLI version (infrastructure/.terraform-version) out of the npm non-major group; large jumps can affect state and providers, so review and merge manually",
+      "matchManagers": [
+        "terraform-version"
       ],
-      "groupName": "All non-major updates",
-      "groupSlug": "all-non-major",
-      "automerge": true,
-      "automergeType": "pr"
+      "groupName": "Terraform version",
+      "groupSlug": "terraform-version",
+      "automerge": false
+    },
+    {
+      "description": "Keep the cnp-jenkins-library @Library bump in Jenkinsfiles out of the npm non-major group so pipeline changes are tested on their own",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "hmcts/cnp-jenkins-library"
+      ],
+      "groupName": "Jenkins library",
+      "groupSlug": "jenkins-library"
+    },
+    {
+      "description": "Hold Spring Boot on 4.1.x: Spring Cloud 2025.1.x only supports Boot 4.0.x/4.1.x. Remove when moving to Spring Cloud 2026.0 (Boot 4.2)",
+      "matchPackageNames": [
+        "/^org\\.springframework\\.boot($|:)/"
+      ],
+      "allowedVersions": "<4.2.0"
     }
   ]
 }

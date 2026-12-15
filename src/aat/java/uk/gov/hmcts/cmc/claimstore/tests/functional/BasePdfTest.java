@@ -1,6 +1,7 @@
 package uk.gov.hmcts.cmc.claimstore.tests.functional;
 
 import io.restassured.RestAssured;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.http.HttpHeaders;
@@ -41,11 +42,8 @@ public abstract class BasePdfTest extends BaseTest {
     }
 
     protected static String textContentOf(InputStream inputStream) throws IOException {
-        PDDocument document = PDDocument.load(inputStream);
-        try {
+        try (PDDocument document = Loader.loadPDF(inputStream.readAllBytes())) {
             return new PDFTextStripper().getText(document);
-        } finally {
-            document.close();
         }
     }
 
