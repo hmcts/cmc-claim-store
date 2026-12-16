@@ -278,7 +278,7 @@ dependencies {
 
   implementation group: 'commons-io', name: 'commons-io', version: '2.22.0'
 
-  implementation group: 'org.springdoc', name: 'springdoc-openapi-starter-webmvc-ui', version: '3.2.1'
+  implementation group: 'org.springdoc', name: 'springdoc-openapi-starter-webmvc-ui', version: '3.3.0'
 
   implementation group: 'org.postgresql', name: 'postgresql', version: '42.7.15'
 
