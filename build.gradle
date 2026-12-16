@@ -196,7 +196,6 @@ allprojects {
       dependency group: 'commons-fileupload', name: 'commons-fileupload', version: '1.6.0'
       // DOMPurify 3.4.16 inside swagger-ui 5.34.0 matches CVE-2026-116802/116803/116804.
       dependency group: 'org.webjars', name: 'swagger-ui', version: '5.36.0'
-      dependency group: 'org.apache.commons', name: 'commons-io', version: '2.22.0'
 
       // CVE-2026-53914 matches every jetbrains:kotlin artifact before 2.4.20.
       dependencySet(group: 'org.jetbrains.kotlin', version: '2.5.0') {
@@ -344,9 +343,9 @@ dependencies {
   testImplementation project(':domain-sample-data')
   testImplementation project(path: ":ccd-adapter", configuration: 'testArtifacts')
   testImplementation group: 'io.rest-assured', name: 'rest-assured', version: versions.restAssuredVersion
-  testImplementation group: 'io.rest-assured', name: 'json-path', version: versions.restAssuredVersion
+  testImplementation group: 'io.rest-assured', name: 'json-path-gpath', version: versions.restAssuredVersion
   testImplementation group: 'io.rest-assured', name: 'rest-assured-common', version: versions.restAssuredVersion
-  testImplementation group: 'io.rest-assured', name: 'xml-path', version: versions.restAssuredVersion
+  testImplementation group: 'io.rest-assured', name: 'xml-path-gpath', version: versions.restAssuredVersion
 
   testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-test'
   testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-webmvc-test'
