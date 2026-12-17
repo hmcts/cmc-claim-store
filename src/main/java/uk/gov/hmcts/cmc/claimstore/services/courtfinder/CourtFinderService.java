@@ -14,7 +14,6 @@ import uk.gov.hmcts.cmc.claimstore.requests.courtfinder.CourtFinderApi;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static java.util.Optional.ofNullable;
 
@@ -83,27 +82,27 @@ public class CourtFinderService {
     }
 
     public List<Court> getCourtsByName(String name) {
-        SearchCourtByNameResponse searchCourtByNameResponse = courtFinderApi.findMoneyClaimCourtByName(name);
-        List<Court> courtList = new ArrayList<>();
-
-        if (searchCourtByNameResponse != null) {
-            SearchCourtBySlugResponse searchCourtBySlugResponse = courtFinderApi.getCourtDetailsFromNameSlug(searchCourtByNameResponse.getSlug());
-
-            Court court = Court.builder()
-                .name(searchCourtByNameResponse.getName())
-                .slug(searchCourtByNameResponse.getSlug())
-                .areasOfLaw(searchCourtBySlugResponse.getAreasOfLaw())
-                .addresses(searchCourtBySlugResponse.getAddresses())
-                .build();
-            courtList.add(court);
+        List<SearchCourtByNameResponse> locations = courtFinderApi.findMoneyClaimCourtByName(name);
+        List<Court> courts = new ArrayList<>();
+        if (locations == null) {
+            return courts;
         }
 
-        return courtList
-            .stream()
-            .filter(
-                c -> ofNullable(c.getAreasOfLaw()).orElseGet(ArrayList::new)
-                    .stream()
-                    .anyMatch(a -> MONEY_CLAIM_AOL.equalsIgnoreCase(a.getName()))
-            ).collect(Collectors.toList());
+        for (SearchCourtByNameResponse location : locations) {
+            if (Boolean.TRUE.equals(location.getServiceCentre())) {
+                continue;
+            }
+            SearchCourtBySlugResponse details = courtFinderApi.getCourtDetailsFromNameSlug(location.getSlug());
+            if (details.getAreasOfLaw() != null && details.getAreasOfLaw().stream()
+                .anyMatch(area -> MONEY_CLAIM_AOL.equalsIgnoreCase(area.getName()))) {
+                courts.add(Court.builder()
+                    .name(location.getName())
+                    .slug(location.getSlug())
+                    .areasOfLaw(details.getAreasOfLaw())
+                    .addresses(details.getAddresses())
+                    .build());
+            }
+        }
+        return courts;
     }
 }

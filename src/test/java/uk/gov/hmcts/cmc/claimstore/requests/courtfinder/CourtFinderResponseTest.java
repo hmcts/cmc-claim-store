@@ -29,11 +29,18 @@ class CourtFinderResponseTest {
     }
 
     @Test
-    void shouldDecodeSingleCourtByName() throws Exception {
-        SearchCourtByNameResponse court = mapper.readValue(
-            "{\"id\":\"00000000-0000-0000-0000-000000000001\",\"name\":\"Example Court\","
-                + "\"slug\":\"example-court\",\"open\":true,\"lastUpdatedAt\":\"2026-10-12T12:00:00Z\"}", SearchCourtByNameResponse.class);
+    void shouldDecodeNameSearchArray() throws Exception {
+        List<SearchCourtByNameResponse> locations = mapper.readValue("""
+            [
+              {"name":"Example Court","slug":"example-court","open":true,"serviceCentre":false,
+               "locationType":"COURT","lastUpdatedAt":"2026-10-12T12:00:00Z"},
+              {"name":"Example Centre","slug":"example-centre","serviceCentre":true}
+            ]
+            """, new TypeReference<>() { });
 
+        assertThat(locations).hasSize(2);
+        assertThat(locations.getLast().getServiceCentre()).isTrue();
+        SearchCourtByNameResponse court = locations.getFirst();
         assertThat(court.getName()).isEqualTo("Example Court");
         assertThat(court.getSlug()).isEqualTo("example-court");
         assertThat(court.getOpen()).isTrue();

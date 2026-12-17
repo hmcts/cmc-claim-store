@@ -19,6 +19,8 @@ public class SearchCourtByNameResponse {
 
     private Boolean open;
 
+    private Boolean serviceCentre;
+
     private String name;
 
     private String slug;

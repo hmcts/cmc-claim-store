@@ -24,5 +24,5 @@ public interface CourtFinderApi {
     SearchCourtBySlugResponse getCourtDetailsFromNameSlug(@PathVariable("slug") String courtNameSlug);
 
     @GetMapping(value = SEARCH_NAME_URL)
-    SearchCourtByNameResponse findMoneyClaimCourtByName(@PathVariable("name") String name);
+    List<SearchCourtByNameResponse> findMoneyClaimCourtByName(@PathVariable("name") String name);
 }

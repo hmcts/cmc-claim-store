@@ -87,24 +87,34 @@ public class CourtFinderServiceTest {
 
     @Test
     public void shouldGetNoCourtsByName() {
-        List<Court> courtList = courtFinderService.getCourtsByName("Newcastle Civil & Family Courts and Tribunals Centre");
-        assertThat(courtList.size()).isZero();
+        when(courtFinderApi.findMoneyClaimCourtByName(COURT_NAME)).thenReturn(List.of());
+
+        assertThat(new CourtFinderService(courtFinderApi).getCourtsByName(COURT_NAME)).isEmpty();
+        verify(courtFinderApi, never()).getCourtDetailsFromNameSlug(anyString());
     }
 
     @Test
-    public void shouldRetrieveDetailsForSingleCourtReturnedByName() {
+    public void shouldReturnOnlyMoneyClaimCourtsInSearchOrder() {
         CourtFinderService service = new CourtFinderService(courtFinderApi);
         when(courtFinderApi.findMoneyClaimCourtByName(COURT_NAME))
-            .thenReturn(SearchCourtByNameResponse.builder().name(COURT_NAME).slug("example-court").build());
+            .thenReturn(List.of(
+                SearchCourtByNameResponse.builder().slug("centre").serviceCentre(true).build(),
+                SearchCourtByNameResponse.builder().name(COURT_NAME).slug("example-court").build(),
+                SearchCourtByNameResponse.builder().slug("other").build(),
+                SearchCourtByNameResponse.builder().name("Court B").slug("court-b").build()));
+        when(courtFinderApi.getCourtDetailsFromNameSlug("other"))
+            .thenReturn(SearchCourtBySlugResponse.builder().areasOfLaw(emptyList()).build());
+        when(courtFinderApi.getCourtDetailsFromNameSlug("court-b"))
+            .thenReturn(SearchCourtBySlugResponse.builder().areasOfLaw(moneyClaimAOEList).build());
         when(courtFinderApi.getCourtDetailsFromNameSlug("example-court"))
             .thenReturn(SearchCourtBySlugResponse.builder().name(COURT_NAME).slug("example-court")
                 .areasOfLaw(moneyClaimAOEList).build());
 
         List<Court> courts = service.getCourtsByName(COURT_NAME);
 
-        assertThat(courts).hasSize(1);
-        assertThat(courts.get(0).getName()).isEqualTo(COURT_NAME);
-        assertThat(courts.get(0).getSlug()).isEqualTo("example-court");
+        assertThat(courts).extracting(Court::getSlug).containsExactly("example-court", "court-b");
+        assertThat(courts.getFirst().getName()).isEqualTo(COURT_NAME);
+        verify(courtFinderApi, never()).getCourtDetailsFromNameSlug("centre");
     }
 
     @Test
