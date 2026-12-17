@@ -56,7 +56,7 @@ public class CourtFinderApiTest {
     void shouldUseVersionedNameEndpointWithEncodedName() {
         api.findMoneyClaimCourtByName("Newcastle & Gateshead");
 
-        assertRequest("/courts/v1/name?q=Newcastle%20%26%20Gateshead");
+        assertRequest("/search/courts/v1/name?q=Newcastle%20%26%20Gateshead");
     }
 
     @Test

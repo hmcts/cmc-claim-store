@@ -14,7 +14,7 @@ import java.util.List;
 public interface CourtFinderApi {
 
     String SEARCH_POSTCODE_URL = "/search/courts/v1/postcode?postcode={postcode}&serviceArea=Money claims&action=NEAREST";
-    String SEARCH_NAME_URL = "/courts/v1/name?q={name}";
+    String SEARCH_NAME_URL = "/search/courts/v1/name?q={name}";
     String COURT_DETAILS_URL = "/courts/slug/{slug}/v1";
 
     @GetMapping(value = SEARCH_POSTCODE_URL)
