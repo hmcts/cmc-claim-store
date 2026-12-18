@@ -9,13 +9,11 @@ import org.springframework.web.client.RestClientException;
 import uk.gov.hmcts.cmc.claimstore.models.courtfinder.Court;
 import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.name.SearchCourtByNameResponse;
 import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.postcode.CourtDetails;
-import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.postcode.SearchCourtByPostcodeResponse;
 import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.slug.SearchCourtBySlugResponse;
 import uk.gov.hmcts.cmc.claimstore.requests.courtfinder.CourtFinderApi;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static java.util.Optional.ofNullable;
 
@@ -33,7 +31,7 @@ public class CourtFinderService {
     }
 
     public List<Court> getCourtDetailsListFromPostcode(String postcode) {
-        SearchCourtByPostcodeResponse searchByPostcodeResponse;
+        List<CourtDetails> searchByPostcodeResponse;
         try {
             searchByPostcodeResponse = courtFinderApi.findMoneyClaimCourtByPostcode(postcode);
         } catch (DecodeException ex) {
@@ -51,11 +49,10 @@ public class CourtFinderService {
         }
 
         List<Court> courtList = new ArrayList<>();
-        if (ofNullable(searchByPostcodeResponse).isEmpty()
-            || ofNullable(searchByPostcodeResponse.getCourts()).isEmpty()) {
+        if (ofNullable(searchByPostcodeResponse).isEmpty()) {
             return courtList;
         }
-        for (CourtDetails courtDetails : searchByPostcodeResponse.getCourts()) {
+        for (CourtDetails courtDetails : searchByPostcodeResponse) {
             courtList.add(getCourtDetailsSafely(courtDetails.getSlug()));
         }
         return courtList;
@@ -85,27 +82,27 @@ public class CourtFinderService {
     }
 
     public List<Court> getCourtsByName(String name) {
-        List<SearchCourtByNameResponse> searchCourtByNameResponses = courtFinderApi.findMoneyClaimCourtByName(name);
-        List<Court> courtList = new ArrayList<>();
-
-        for (SearchCourtByNameResponse searchCourtByNameResponse : searchCourtByNameResponses) {
-            SearchCourtBySlugResponse searchCourtBySlugResponse = courtFinderApi.getCourtDetailsFromNameSlug(searchCourtByNameResponse.getSlug());
-
-            Court court = Court.builder()
-                .name(searchCourtByNameResponse.getName())
-                .slug(searchCourtByNameResponse.getSlug())
-                .areasOfLaw(searchCourtBySlugResponse.getAreasOfLaw())
-                .addresses(searchCourtBySlugResponse.getAddresses())
-                .build();
-            courtList.add(court);
+        List<SearchCourtByNameResponse> locations = courtFinderApi.findMoneyClaimCourtByName(name);
+        List<Court> courts = new ArrayList<>();
+        if (locations == null) {
+            return courts;
         }
 
-        return courtList
-            .stream()
-            .filter(
-                c -> c.getAreasOfLaw()
-                    .stream()
-                    .anyMatch(a -> a.getName().equalsIgnoreCase(MONEY_CLAIM_AOL))
-            ).collect(Collectors.toList());
+        for (SearchCourtByNameResponse location : locations) {
+            if (Boolean.TRUE.equals(location.getServiceCentre())) {
+                continue;
+            }
+            SearchCourtBySlugResponse details = courtFinderApi.getCourtDetailsFromNameSlug(location.getSlug());
+            if (details.getAreasOfLaw() != null && details.getAreasOfLaw().stream()
+                .anyMatch(area -> MONEY_CLAIM_AOL.equalsIgnoreCase(area.getName()))) {
+                courts.add(Court.builder()
+                    .name(location.getName())
+                    .slug(location.getSlug())
+                    .areasOfLaw(details.getAreasOfLaw())
+                    .addresses(details.getAddresses())
+                    .build());
+            }
+        }
+        return courts;
     }
 }

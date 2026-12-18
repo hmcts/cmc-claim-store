@@ -13,7 +13,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.cmc.claimstore.controllers.CourtFinderController;
 import uk.gov.hmcts.cmc.claimstore.models.courtfinder.AreaOfLaw;
 import uk.gov.hmcts.cmc.claimstore.models.courtfinder.Court;
-import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.postcode.SearchCourtByPostcodeResponse;
+import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.name.SearchCourtByNameResponse;
+import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.postcode.CourtDetails;
+import uk.gov.hmcts.cmc.claimstore.models.factapi.courtfinder.search.slug.SearchCourtBySlugResponse;
 import uk.gov.hmcts.cmc.claimstore.requests.courtfinder.CourtFinderApi;
 import uk.gov.hmcts.cmc.claimstore.test.utils.DataFactory;
 
@@ -85,8 +87,34 @@ public class CourtFinderServiceTest {
 
     @Test
     public void shouldGetNoCourtsByName() {
-        List<Court> courtList = courtFinderService.getCourtsByName("Newcastle Civil & Family Courts and Tribunals Centre");
-        assertThat(courtList.size()).isZero();
+        when(courtFinderApi.findMoneyClaimCourtByName(COURT_NAME)).thenReturn(List.of());
+
+        assertThat(new CourtFinderService(courtFinderApi).getCourtsByName(COURT_NAME)).isEmpty();
+        verify(courtFinderApi, never()).getCourtDetailsFromNameSlug(anyString());
+    }
+
+    @Test
+    public void shouldReturnOnlyMoneyClaimCourtsInSearchOrder() {
+        CourtFinderService service = new CourtFinderService(courtFinderApi);
+        when(courtFinderApi.findMoneyClaimCourtByName(COURT_NAME))
+            .thenReturn(List.of(
+                SearchCourtByNameResponse.builder().slug("centre").serviceCentre(true).build(),
+                SearchCourtByNameResponse.builder().name(COURT_NAME).slug("example-court").build(),
+                SearchCourtByNameResponse.builder().slug("other").build(),
+                SearchCourtByNameResponse.builder().name("Court B").slug("court-b").build()));
+        when(courtFinderApi.getCourtDetailsFromNameSlug("other"))
+            .thenReturn(SearchCourtBySlugResponse.builder().areasOfLaw(emptyList()).build());
+        when(courtFinderApi.getCourtDetailsFromNameSlug("court-b"))
+            .thenReturn(SearchCourtBySlugResponse.builder().areasOfLaw(moneyClaimAOEList).build());
+        when(courtFinderApi.getCourtDetailsFromNameSlug("example-court"))
+            .thenReturn(SearchCourtBySlugResponse.builder().name(COURT_NAME).slug("example-court")
+                .areasOfLaw(moneyClaimAOEList).build());
+
+        List<Court> courts = service.getCourtsByName(COURT_NAME);
+
+        assertThat(courts).extracting(Court::getSlug).containsExactly("example-court", "court-b");
+        assertThat(courts.getFirst().getName()).isEqualTo(COURT_NAME);
+        verify(courtFinderApi, never()).getCourtDetailsFromNameSlug("centre");
     }
 
     @Test
@@ -104,9 +132,9 @@ public class CourtFinderServiceTest {
     @Test
     public void shouldReturnSlugOnlyWhenCourtDetailsLookupFails() {
         CourtFinderService service = new CourtFinderService(courtFinderApi);
-        SearchCourtByPostcodeResponse searchResponse =
+        List<CourtDetails> searchResponse =
             DataFactory.createSearchCourtByPostcodeResponseFromJson(SEARCH_BY_POSTCODE_NEWCASTLE_RESPONSE);
-        String expectedSlug = searchResponse.getCourts().get(0).getSlug();
+        String expectedSlug = searchResponse.get(0).getSlug();
 
         when(courtFinderApi.findMoneyClaimCourtByPostcode("NE1"))
             .thenReturn(searchResponse);

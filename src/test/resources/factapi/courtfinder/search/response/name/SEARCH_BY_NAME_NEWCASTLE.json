@@ -1,8 +1,10 @@
 [
   {
-    "displayed": true,
     "name": "Newcastle Civil & Family Courts and Tribunals Centre",
     "slug": "newcastle-civil-family-courts-and-tribunals-centre",
-    "updated_at": "string"
+    "open": true,
+    "locationType": "COURT",
+    "serviceCentre": false,
+    "lastUpdatedAt": "2026-10-12T12:00:00Z"
   }
 ]
